@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\UsuarioApi;
+use App\Http\Controllers\Api\ViajesApi;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -17,6 +18,16 @@ Route::put('/users/{id?}/edit', [UsuarioApi::class, 'updateUsuario']);
 Route::post('/users/validatePassword', [UsuarioApi::class, 'passwordValidation']);
 Route::put('/users/reactivar/{idUsuario?}', [UsuarioApi::class, 'reactivarUsuario']);
 Route::put('/users/{id?}/delete', [UsuarioApi::class, 'eliminarUsuario']);
+
+// Rutas de viajes
+Route::get("/viajes", [ViajesApi::class, "obtenerViajes"]);
+Route::get("/viajes/inactivos", [ViajesApi::class, "obtenerViajesInactivos"]);
+Route::post('/viajes', [ViajesApi::class, 'agregarViaje']);
+Route::put('/viajes/{id?}/edit', [ViajesApi::class, 'editarViaje']);
+Route::get("/viajes/pendiente", [ViajesApi::class, "viajesUsuario"]);
+Route::get("/viajes/{id?}/detalles", [ViajesApi::class, "detallesViaje"]);
+Route::get("/viajes/{id?}", [ViajesApi::class, "obtenerNoCancelados"]);
+
 
 // Route::middleware(['jwt.auth'])->group(function () {
     Route::post('/users/login', [UsuarioApi::class, 'login']);

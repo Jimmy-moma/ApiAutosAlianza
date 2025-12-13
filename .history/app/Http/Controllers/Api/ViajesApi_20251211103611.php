@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class ViajesApi extends Controller
+{
+    public function obtenerViajes(Request $request){
+
+        $viajes = ModeloViaje::whereNotIn('estatus', ['Concluido', 'cancelado'])->get();
+
+        if ($viajes->isEmpty())
+        {
+            return response()->json(['message' => 'No se encontraron viajes disponibles'], 404);
+        } else {
+            return response()->json ($viajes, 200);
+        }
+    }
+
+    public function obtenerViajesInactivos(Request $request)
+    {
+        $viajes = ModeloViaje::whereIn("estatus", ["cancelado"])->get();
+
+        if ($viajes->isEmpty()) {
+            return response()->json(['message' => 'No se encontraron viajes inactivos'], 404);
+        } else {
+            return response()->json($viajes, 200);
+        }
+    }
+
+
+}

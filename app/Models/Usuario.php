@@ -8,6 +8,8 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Auth\Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use app\Models\ModeloViaje;
 
 class Usuario extends Model implements AuthenticatableContract, JWTSubject
 {
@@ -42,20 +44,17 @@ class Usuario extends Model implements AuthenticatableContract, JWTSubject
      *
      * @return string
      */
-    public function getAuthIdentifierName()
-    {
-        return 'Correo_Electronico'; // Usa 'correo' en lugar de 'email'
-    }
 
     /**
      * Get the password for the user.
      *
      * @return string
      */
-    public function getAuthPasswordName()
-    {
-        return 'Contraseña'; 
-    }
+public function getAuthPassword()
+{
+    return $this->Contraseña;
+}
+
 
     protected $primaryKey = 'idUsuario';
 
@@ -68,4 +67,18 @@ class Usuario extends Model implements AuthenticatableContract, JWTSubject
     {
         return []; // Return an empty array or custom claims as needed
     }
+    public function viaje(): HasOne
+    {
+        return $this->hasOne(ModeloViaje::class, 'idVehiculo', 'idUsuario');
+    }
+
+     public function viajeFKEmpleado(): HasOne
+{
+    return $this->hasOne(
+        \App\Models\ModeloViaje::class,
+        'empleado',   // FK en viajesasignados
+        'idUsuario'   // PK en usuarios
+    );
+}
+    
 }

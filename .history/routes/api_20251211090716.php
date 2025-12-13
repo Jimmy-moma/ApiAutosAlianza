@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\UsuarioApi;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+
+Route::get('/usuarios', [UsuarioApi::class, 'prueba']);
+Route::post('/users', [UsuarioApi::class, 'registrarUsuario']);
+Route::post('/users/login', [UsuarioApi::class, 'login']);
+Route::get('/users/{id?}', [UsuarioApi::class, 'getUsuario']);
+Route::put('/users/{id?}/edit', [UsuarioApi::class, 'updateUsuario']);
+Route::post('/users/validatePassword', [UsuarioApi::class, 'passwordValidation']);
+Route::put('/users/reactivar/{idUsuario?}', [UsuarioApi::class, 'reactivarUsuario']);
+Route::put('/users/{id?}/delete', [UsuarioApi::class, 'eliminarUsuario']);
+
+// Route::middleware(['jwt.auth'])->group(function () {
+    Route::post('/users/login', [UsuarioApi::class, 'login']);
+// });

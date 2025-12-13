@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\UsuarioApi;
+use App\Http\Controllers\Api\ViajesApi;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+
+Route::get('/usuarios', [UsuarioApi::class, 'prueba']);
+Route::post('/users', [UsuarioApi::class, 'registrarUsuario']);
+Route::post('/users/login', [UsuarioApi::class, 'login']);
+Route::get('/users/{id?}', [UsuarioApi::class, 'getUsuario']);
+Route::put('/users/{id?}/edit', [UsuarioApi::class, 'updateUsuario']);
+Route::post('/users/validatePassword', [UsuarioApi::class, 'passwordValidation']);
+Route::put('/users/reactivar/{idUsuario?}', [UsuarioApi::class, 'reactivarUsuario']);
+Route::put('/users/{id?}/delete', [UsuarioApi::class, 'eliminarUsuario']);
+
+// Rutas de viajes
+Route::get("/viajes", [ViajesApi::class, "obtenerViajes"]);
+Route::get("/viajes/inactivos", [ViajesApi::class, "obtenerViajesInactivos"]);
+Route::post('/viajes', [ViajesApi::class, 'agregarViaje']);
+Route::get('/viajes/{id?}/edit', [ViajesApi::class, 'editarViaje']);
+
+
+// Route::middleware(['jwt.auth'])->group(function () {
+    Route::post('/users/login', [UsuarioApi::class, 'login']);
+// });
