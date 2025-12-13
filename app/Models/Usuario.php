@@ -8,6 +8,7 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Auth\Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Usuario extends Model implements AuthenticatableContract, JWTSubject
 {
@@ -67,5 +68,10 @@ class Usuario extends Model implements AuthenticatableContract, JWTSubject
         public function getJWTCustomClaims()
     {
         return []; // Return an empty array or custom claims as needed
+    }
+
+       public function vehiculo(): HasOne
+    {
+        return $this->hasOne(ModeloVehiculo::class, 'idVehiculo', 'idUsuario');
     }
 }
