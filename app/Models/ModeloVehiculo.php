@@ -37,5 +37,5 @@ class ModeloVehiculo extends Model
         );
     }
 
-    protected $primaryKey = 'idVehiculo';
+    protected $primaryKey = 'idVehiculo'; 
 }

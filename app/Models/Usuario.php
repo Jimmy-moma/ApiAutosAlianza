@@ -7,8 +7,11 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\ModeloNotificacionesUsuario;
+use App\Models\ModeloVehiculo;
 
 class Usuario extends Model implements AuthenticatableContract, JWTSubject
 {
@@ -73,5 +76,11 @@ class Usuario extends Model implements AuthenticatableContract, JWTSubject
        public function vehiculo(): HasOne
     {
         return $this->hasOne(ModeloVehiculo::class, 'idVehiculo', 'idUsuario');
+    }
+
+
+    public function notificacionesUsuarios(): HasMany
+    {
+        return $this->hasMany(ModeloNotificacionesUsuario::class,'usuario_id', 'idUsuario');
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\NotificacionesApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\UsuarioApi;
@@ -23,6 +24,7 @@ Route::put('/users/{id?}/delete', [UsuarioApi::class, 'eliminarUsuario']);
     // Route::post('/users/login', [UsuarioApi::class, 'login']);
 // });
 
+//Rutas para vehiculos
 Route::get('/vehiculos', [VehiculosApi::class, 'getVehiculos']);
 Route::post('/vehiculos', [VehiculosApi::class, 'registrarVehiculo']);
 Route::put('/vehiculos/{id?}/delete', [VehiculosApi::class, 'eliminarVehiculo']);
@@ -32,3 +34,12 @@ Route::put('/vehiculos/{id?}/edit', [VehiculosApi::class, 'actualizarVehiculo'])
 Route::put('/vehiculos/{id?}/editarStatus', [VehiculosApi::class, 'editarEstatus']);
 Route::put('/vehiculos/{id?}/kilometraje', [VehiculosApi::class, 'actualizarKilometraje']);
 Route::put('/vehiculos/{id?}/kilometrajeReset', [VehiculosApi::class, 'resetearKilometraje']);
+
+
+//Rutas para las notificaciones
+Route::post('/notificaciones/{id?}/crear', [NotificacionesApi::class, 'crearNotificacion']);
+Route::put('/notificaciones/porRol', [NotificacionesApi::class, 'notificacionPorRol']);
+Route::get('/notificaciones/{idUsuario?}', [NotificacionesApi::class, 'getNotificaciones']);
+Route::put('/notificaciones/leida', [NotificacionesApi::class, 'marcarNotificacionLeida']);
+Route::put('/notificaciones/rolLeida', [NotificacionesApi::class, 'marcarNotificacionPorRolLeida']);
+Route::put('/notificaciones/LeidasTodas', [NotificacionesApi::class, 'marcarTodasLasNotificacionesDelUsuario']);
