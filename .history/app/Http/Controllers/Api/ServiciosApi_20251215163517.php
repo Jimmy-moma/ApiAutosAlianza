@@ -1,0 +1,191 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use App\Models\ModeloServicio;
+use App\Models\ModeloRecargaCombustible;
+use App\Models\ModeloLimpieza;
+
+class ServiciosApi extends Controller
+{
+    public function consultarServicios()
+    {
+        $servicios = ModeloServicio::all();
+
+        if (!$servicios)
+        {
+            return response()->json([ "error" => "No hay servicios que mostrar" ]);
+        }
+
+        return response()->json($servicios);
+    }
+
+    public function consultarServiciosDeUsuario(Request $request)
+    {
+        $solicitante = $request->idUsuario;
+
+        $servicios = ModeloServicio::where("solicitante", $solicitante)->get();
+
+        if (!$servicios)
+        {
+            return response()->json([ "error" => "No hay servicios que mostrar" ]);
+        }
+
+        return response()->json($servicios);
+    }
+
+    public function consultarEspecifico(Request $request)
+    {
+        $idServicio = $request->idServicio;
+
+        $servicios = ModeloServicio::where("idServicio", $idServicio)->first();
+
+        if (!$servicios)
+        {
+            return response()->json([ "error" => "No hay servicios que mostrar" ]);
+        }
+
+        return response()->json($servicios);
+    }
+
+    public function registrarNuevoServicio(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+            "tipo_servicio" => "required",
+            "solicitante" => "required",
+            "vehiculo" => "required",
+            "motivo" => "required"
+        ]);
+
+        if($validador->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados'], 400);
+        }
+
+        $servicio = new ModeloServicio();
+        $servicio->tipo_servicio = $request->tipo_servicio;
+        $servicio->solicitante = $request->solicitante;
+        $servicio->vehiculo = $request->vehiculo;
+        $servicio->motivo = $request->motivo;
+        $servicio->estatus = "Revision";
+        $servicio->save();
+
+        if (!$servicio){
+            return response()->json([ "error" => "ocurrio un error al crear el registro de servicio" ]);
+        } else {
+            return response()->json([
+                "idServicio" => $servicio->idServicio,
+                "tipo_servicio" => $servicio->tipo_servicio,
+                "solicitante" => $servicio->solicitante,
+                "vehiculo" => $servicio->vehiculo,
+                "motivo" => $servicio->motivo
+            ]);
+        }
+    }
+
+    public function cambiarEstatus(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+            "responsable" => "required",
+            "estatus" => "required",
+            "fechaResponsable" => "required",
+        ]);
+
+        if($validador->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados'], 400);
+        }
+
+        $idServicio = $request->id;
+
+        $servicio = ModeloServicio::where("idServicio", $idServicio)->first();
+
+        if(!$servicio){
+            return response()->json([ "message" => "Peticion de servicio no encontrada" ], 404);
+        }
+
+        $servicio->responsable = $request->responsable;
+        $servicio->estatus = $request->estatus;
+        $servicio->fechaResponsable = $request->fechaResponsable;
+        $servicio->save();
+
+        return response()->json([ "message" => "estatus del servicio actualizado exitosamente" ]);
+    }
+
+    public function registrarLimpieza(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+            "idServicio" => "required",
+            "fechaLavado" => "required",
+            "tipoPago" => "required",
+            "montoPago" => "required",
+            "folioFiscal" => "required",
+            "fechaPago" => "required",
+            "nombreProveedor" => "required"
+        ]);
+
+        if($validador->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados'], 400);
+        }
+
+        DB::transaction(function () use ($request) {
+
+        $recarga = new ModeloLimpieza();
+        $recarga->idServicio = $request->idServicio;
+        $recarga->fecha_lavado = $request->fechaLavado;
+        $recarga->tipo_pago = $request->tipoPago;
+        $recarga->proveedor = $request->nombreProveedor;
+        $recarga->save();
+
+        $idServicio = $request->idServicio;
+
+        $servicio = ModeloServicio::where("idServicio", $idServicio)->first();
+
+        if (!$servicio) {
+            return response()->json([
+            'error' => 'Servicio no encontrado'
+            ], 404);
+        }
+
+        $servicio->folio_fiscal = $request->folioFiscal;
+        $servicio->fecha_pago = $request->fechaPago;
+        $servicio->monto = $request->montoPago;
+        $servicio->estatus = "Finalizado";
+        $servicio->save();
+
+        return response()->json([ "message" => "final del servicio registrado correctamente" ]);
+
+    }
+
+    public function registrarCombustible(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+            "idServicio" => "required",
+            "tipoCombustible" => "required",
+            "montoSolicitado" => "required",
+            "litrosRecargados" => "required",
+            "pagadoEfectivo" => "required",
+            "pagadoOtroMetodo" => "required"
+        ]);
+
+        if($validador->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados'], 400);
+        }
+
+        $recarga = new ModeloRecargaCombustible();
+        $recarga->idServicio = $request->idServicio;
+        $recarga->tipoGasolina = $request->tipoCombustible;
+        $recarga->montoSolicitado = $request->montoSolicitado;
+        $recarga->litrosLlenados = $request->litrosRecargados;
+        $recarga->montoPagEfectivo = $request->pagadoEfectivo;
+        $recarga->montoPagOtro = $request->pagadoOtroMetodo;
+        $recarga->save();
+
+        return response()->json([
+            'message' => 'recarga de combustible registrada correctamente'
+        ]);
+    }
+
+    
+}

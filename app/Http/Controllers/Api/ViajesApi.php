@@ -210,4 +210,52 @@ class ViajesApi extends Controller
     return response()->json($viajes);
     }
 
+    public function cancelarViaje(Request $request)
+    {
+        $validacion = Validator::make($request->all(), [
+            "eliminadoPor" => "required", 
+            "fechaEliminacion" => "required", 
+        ]);
+
+        if($validacion->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados', 400]);
+        }
+
+        $viaje = ModeloViaje::where("idViaje", $request->id)->first();
+            // dd('1'.$viaje.' '.'2'.$request->idViaje);
+            if($viaje){
+                $viaje->estatus = "cancelado";
+                $viaje->eliminadoPor = $request->eliminadoPor;
+                $viaje->fechaEliminacion = $request->fechaEliminacion;
+                $viaje->save();
+
+                 return response()->json(['mensaje' => 'Viaje cancelado exitosamente', 201]);
+            }else{
+                return response()->json(["message" => "Viaje no encontrado"]);
+            }
+
+    }
+
+    public function cambiasEstadoViaje(Request $request)
+    {
+        $validacion = Validator::make($request->all(), [
+            "estatus" => "required" 
+        ]);
+
+        if($validacion->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados', 400]);
+        }
+
+        $viaje = ModeloViaje::where("idViaje", $request->id)->first();
+            // dd('1'.$viaje.' '.'2'.$request->idViaje);
+            if($viaje){
+                $viaje->estatus = $request->estatus;
+                $viaje->save();
+                 return response()->json(['mensaje' => 'estatus de viaje editado exitosamente', 201]);
+            }else{
+                return response()->json(["message" => "Viaje no encontrado"]);
+            }
+
+    }
+
 }

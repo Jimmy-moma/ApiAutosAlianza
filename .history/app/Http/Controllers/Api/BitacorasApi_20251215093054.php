@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class BitacorasApi extends Controller
+{
+    public function consultarBitacoras()
+    {
+        $bitacoras = ModeloBitacoras::whereNotNull("horaEntrada");
+
+        if ($bitacoras){
+            return response()->json($bitacoras);
+        } else {
+            return responsa()->json([ "error" => "error al obtener usuario" ]);
+        }
+    }
+
+    public function consultarBitacoraEspecifica(Request $request)
+    {
+        $idBitacora =$request->id;
+
+        $bitacora = ModeloBitacoras::where("idBitacora", $idBitacora)->first();
+
+        if ($bitacora){
+            return response()->json($bitacora);
+        } else {
+            return response()->json(["error" => "error al obtener bitacora"]);
+        }
+    }
+
+    public function registrarBitacora(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+        "viaje" => "required",
+        "conductor" => "required",
+        "vehiculo" => "required",
+        "fecha" => "required",
+        "horaSalida" => "required",
+        "actividad" => "required",
+        "destino" => "required",
+        "kilometrajeInicial" => "required",
+        "kilometrajeError" => "required",
+        "gasSalida" => "required",
+        "gasError" => "required"
+        ])
+    }
+}

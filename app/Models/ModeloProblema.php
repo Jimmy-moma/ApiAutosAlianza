@@ -10,6 +10,14 @@ class ModeloProblema extends Model
 
     protected $primaryKey = "idProblema";
 
+    protected $fillable = [
+        'viaje',
+        'conductor',
+        'vehiculo',
+        'problema',
+        'medios'
+    ];
+
     protected $casts = [
         'medios' => 'array',
     ];

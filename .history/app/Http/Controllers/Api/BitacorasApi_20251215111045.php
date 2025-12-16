@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
+use App\Models\ModeloBitacoras;
+use Exception;
+
+class BitacorasApi extends Controller
+{
+    public function consultarBitacoras()
+    {
+        $bitacoras = ModeloBitacoras::whereNotNull("horaEntrada");
+
+        if ($bitacoras){
+            return response()->json($bitacoras);
+        } else {
+            return responsa()->json([ "error" => "error al obtener usuario" ]);
+        }
+    }
+
+    public function consultarBitacoraEspecifica(Request $request)
+    {
+        $idBitacora =$request->id;
+
+        $bitacora = ModeloBitacoras::where("idBitacora", $idBitacora)->first();
+
+        if ($bitacora){
+            return response()->json($bitacora);
+        } else {
+            return response()->json(["error" => "error al obtener bitacora"]);
+        }
+    }
+
+    public function registrarBitacora(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+            "viaje" => "required",
+            "conductor" => "required",
+            "vehiculo" => "required",
+            "fecha" => "required",
+            "horaSalida" => "required",
+            "actividad" => "required",
+            "destino" => "required",
+            "kilometrajeInicial" => "required",
+            "kilometrajeError" => "required",
+            "gasSalida" => "required",
+            "gasError" => "required"
+        ]);
+
+        if($validador->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados', 400]);
+        }
+
+        $bitacora = new ModeloBitacoras();
+        $bitacora->viaje = $request->viaje;
+        $bitacora->conductor = $request->conductor;
+        $bitacora->vehiculo = $request->vehiculo;
+        $bitacora->fecha = $request->fecha;
+        $bitacora->horaSalida = $request->horaSalida;
+        $bitacora->actividad = $request->actividad;
+        $bitacora->destino = $request->destino;
+        $bitacora->kilometrajeInicial = $request->kilometrajeInicial;
+        $bitacora->kilometrajeError = $request->kilometrajeError;
+        $bitacora->gasSalida = $request->gasSalida;
+        $bitacora->gasError = $request->gasError;
+        $bitacora->save();
+
+        if (!$bitacora){
+            return response()->json([ "error" => "error al crear bitacora" ]);
+        } else {        
+            return response()->json([
+                'idBitacora' => $bitacora->idBitacora,
+                'viaje' => $bitacora->viaje,
+                'conductor' => $bitacora->conductor,
+                'vehiculo' => $bitacora->vehiculo,
+                'fecha' => $bitacora->fecha,
+                'horaSalida' => $bitacora->horaSalida,
+                'actividad' => $bitacora->actividad,
+                'destino' => $bitacora->destino,
+                'kilometrajeInicial' => $bitacora->kilometrajeInicial,
+                'kilometrajeError' => $bitacora->kilometrajeError,
+                'gasSalida' => $bitacora->gasSalida,
+                'gasError' => $bitacora->gasError,
+            ], 201);
+        }
+    }
+
+    public function editarBitacora (Request $request)
+    {
+        $viaje = $request->viaje;
+
+        $bitacora = ModeloBitacoras::where("viaje", $viaje)->first();
+
+        if (!$bitacora) {
+            return response()->json([
+                "message" => "bitacora no encontrada"
+            ]);
+        }
+
+        // dd($request->all());
+
+        $camposValidos = [
+            'kilometrajeFinal',
+            'gasFinal',
+            'horaEntrada',
+            'tipoGasolina',
+            'montoSolicitado',
+            'litrosLLenados',
+            'montoPagEfectivo',
+            'montoPagOtro',
+            'Observaciones',
+        ];
+
+        $data = $request->only($camposValidos);
+
+        dd(request->only($camposValidos));
+    }
+}

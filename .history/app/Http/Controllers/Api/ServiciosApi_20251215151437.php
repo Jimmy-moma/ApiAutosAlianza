@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use App\Models\ModeloServicio;
+
+class ServiciosApi extends Controller
+{
+    public function consultarServicios()
+    {
+        $servicios = ModeloServicio::all();
+
+        if (!$servicios)
+        {
+            return response()->json([ "error" => "No hay servicios que mostrar" ]);
+        }
+
+        return response()->json($servicios);
+    }
+
+    public function consultarServiciosDeUsuario(Request $request)
+    {
+        $solicitante = $request->idUsuario;
+
+        $servicios = ModeloServicio::where("solicitante", $solicitante)->get();
+
+        if (!$servicios)
+        {
+            return response()->json([ "error" => "No hay servicios que mostrar" ]);
+        }
+
+        return response()->json($servicios);
+    }
+
+    public function consultarEspecifico(Request $request)
+    {
+        $idServicio = $request->idServicio;
+
+        $servicios = ModeloServicios::where("idServicio", $idServicio);
+
+        if (!$servicios)
+        {
+            return response()->json([ "error" => "No hay servicios que mostrar" ]);
+        }
+
+        return response()->json($servicios);
+    }
+
+    public function registrarNuevoServicio(Request $request)
+    {
+        $validador = Validator::make($request->all(), [
+            "tipo_servicio" => "required",
+            "solicitante" => "required",
+            "vehiculo" => "required",
+            "motivo" => "required"
+        ]);
+
+        if($validador->fails()){
+            return response()->json(['mensaje' => 'Error en los datos ingresados'], 400);
+        }
+
+        $servicio = new ModeloServicio();
+        $servicio->tipo_servicio = $request->tipo_servicio;
+        $servicio->solicitante = $request->solicitante;
+        $servicio->vehiculo = $request->vehiculo;
+        $servicio->motivo = $request->motivo;
+        $servicio->estatus = "Revision";
+        $servicio->save();
+
+        if (!$servicio){
+            return response()->json([ "error" => "ocurrio un error al crear el registro de servicio" ]);
+        } else {
+            return response()->json([
+                "idServicio" => $servicio->idServicio,
+                "tipo_servicio" => $servicio->tipo_servicio,
+                "solicitante" => $servicio->solicitante,
+                "vehiculo" => $servicio->vehiculo,
+                "motivo" => $servicio->motivo
+            ]);
+        }
+    }
+}
